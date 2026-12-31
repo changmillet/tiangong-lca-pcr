@@ -477,9 +477,12 @@ in the transported tree. Final audit files bind that tree and the complete build
 and SEO evidence to the product artifact. The old 18-minute full-build
 cap incorrectly applied the provider deadline to this offline work. EdgeOne runs
 only the sealed-product importer, whose separate 15-minute download/materialization
-deadline, cleanup and atomic handoff remain enforced. The export uses two static workers
-with at most one static page render in flight per worker. Its 4 GB Node heap
-ceiling per process and 6 GB process-tree memory guard remain unchanged; a heap ceiling is not proof of total resident memory.
+deadline, cleanup and atomic handoff remain enforced. The export defaults to two Next.js static workers on hosted runs (`PCR_NEXT_CPUS=2`) and
+four static workers on self-hosted runs (`PCR_NEXT_CPUS=4`, clamped to `1` through `4` in
+`packages/pcr-docs/next.config.ts`), with at most one static page render in flight per
+worker (`staticGenerationMaxConcurrency: 1`). Its 4 GB Node heap ceiling per process and
+6 GB process-tree memory guard remain unchanged; a heap ceiling is not proof of total
+resident memory.
 
 The hosted web build sets `PCR_DOCS_GENERATE_WORKERS=2` (self-hosted sets `6`; supported values `1`
 through `12`) for independent PCR entry rendering (maintaining RSS headroom under the 6 GB guard) and
@@ -498,6 +501,14 @@ process-tree RSS check includes the parent and all active children. Both verifie
 work and child shutdown before continuing and report validation errors deterministically in source/page
 order. An unset value or `1` runs the serial paths. Makers Blob CAS staging in `builder/scripts/product-raw-blob.ts`
 supports bounded concurrency via `PCR_RAW_BLOB_CONCURRENCY` (`1` through `32`, default `16`).
+
+Isolated LAN buildcache handoff (`scripts/engineering/ci-lan-handoff.ts`) preserves its
+existing `GITHUB_OUTPUT` step outputs (`put` writes `<output-name>` and `bytes`; `get`
+writes `hit`, `transport`, and `bytes`) and emits a single JSON diagnostic line on
+`stdout`. For `get`, that `stdout` JSON object contains `{hit, transport, bytes, sha256,
+run_id, run_attempt}` where `sha256` echoes the requested 64-hex digest even on a cache
+miss (`hit: false`, `bytes: 0`); downstream telemetry consumers must require `hit === true`
+and verified payload bytes before accepting a transfer as a LAN cache hit.
 
 Each attempted stage emits `build-stage` diagnostics with its command, duration,
 sampled peak process-tree RSS, measurement availability, child exit code and
