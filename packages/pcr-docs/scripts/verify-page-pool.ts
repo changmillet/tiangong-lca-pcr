@@ -36,7 +36,7 @@ export async function verifyExportedPages(
   );
   const batches: number[][] = Array.from({ length: workerCount }, () => []);
   for (let i = 0; i < total; i++) batches[i % workerCount]!.push(i);
-  const childHeapMb = workerCount >= 6 ? 512 : workerCount > 2 ? 1024 : 2048;
+  const childHeapMb = workerCount >= 5 ? 512 : workerCount > 2 ? 1024 : 2048;
   const states: WorkerState[] = [];
   let ending = false;
   let infraError: Error | undefined;

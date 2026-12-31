@@ -395,9 +395,9 @@ jobs:
       - name: Build and verify the full static library
         env:
           NEXT_TELEMETRY_DISABLED: '1'
-          PCR_DOCS_GENERATE_WORKERS: ${{ runner.environment == 'self-hosted' && '6' || '2' }}
+          PCR_DOCS_GENERATE_WORKERS: ${{ runner.environment == 'self-hosted' && '8' || '2' }}
           PCR_NEXT_CPUS: ${{ runner.environment == 'self-hosted' && '4' || '2' }}
-          PCR_SOURCE_VERIFY_WORKERS: '4'
+          PCR_SOURCE_VERIFY_WORKERS: ${{ runner.environment == 'self-hosted' && '5' || '4' }}
           PCR_BUILD_RELOCATE: '1'
           PCR_BUILD_SCRATCH_DIR: ${{ runner.temp }}
           PCR_EDGEONE_PREBUILT_ASSETS: '1'

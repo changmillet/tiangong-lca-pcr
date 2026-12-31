@@ -134,7 +134,7 @@ export async function runSourceVerificationPool(context: SourceVerificationRun, 
     } catch (error) { rejectInfrastructure(error instanceof Error ? error : new Error(String(error))); }
   }
   try {
-    const childHeapMb = workerCount >= 6 ? 512 : workerCount > 2 ? 1024 : 4096;
+    const childHeapMb = workerCount >= 5 ? 512 : workerCount > 2 ? 1024 : 4096;
     for (let number = 0; number < workerCount; number++) {
       const child = createChild(workerFile, [], {serialization: "advanced", stdio: ["ignore", "inherit", "inherit", "ipc"],
         env: {...process.env, NODE_OPTIONS: buildNodeOptions(process.env.NODE_OPTIONS)},

@@ -37,7 +37,7 @@ process.on("message", (message: unknown) => {
       if (cached) return cached;
       const file = fileFor(url);
       if (!fs.existsSync(file)) throw new Error("Missing exported page " + url);
-      if (parsed.size >= 32) parsed.clear();
+      if (parsed.size >= 8) parsed.clear();
       const doc = parseHTML(fs.readFileSync(file, "utf8")).document;
       parsed.set(url, doc);
       return doc;

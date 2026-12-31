@@ -161,7 +161,7 @@ export async function runGeneratePcrPool(context: GeneratePcrPoolContext, option
     }
   }
   try {
-    const childHeapMb = workerCount >= 6 ? 640 : workerCount >= 4 ? 768 : workerCount === 3 ? 1024 : 1536;
+    const childHeapMb = workerCount >= 8 ? 512 : workerCount >= 6 ? 640 : workerCount >= 4 ? 768 : workerCount === 3 ? 1024 : 1536;
     for (let number = 0; number < workerCount; number++) {
       const child = createChild(workerFile, [], {
         serialization: "advanced",
