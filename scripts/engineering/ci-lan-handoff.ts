@@ -656,7 +656,13 @@ export async function runCli(
       [`hit=${String(res.hit)}`, `transport=${res.transport}`, `bytes=${String(res.bytes)}`],
       env['GITHUB_OUTPUT'],
     );
-    process.stdout.write(`${JSON.stringify(res)}\n`);
+    const telemetry = {
+      ...res,
+      sha256: sha,
+      run_id: env['GITHUB_RUN_ID'] ?? '',
+      run_attempt: env['GITHUB_RUN_ATTEMPT'] ?? '',
+    };
+    process.stdout.write(`${JSON.stringify(telemetry)}\n`);
     return 0;
   }
   return 2;

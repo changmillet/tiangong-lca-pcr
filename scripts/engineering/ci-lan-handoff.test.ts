@@ -211,6 +211,8 @@ test('publishLanHandoff and restoreLanHandoff verify exact bytes over unix socke
               HTTP_PROXY: proxyUrl,
               NO_PROXY: 'localhost,::1',
               GITHUB_OUTPUT: winGhOut,
+              GITHUB_RUN_ID: '12345',
+              GITHUB_RUN_ATTEMPT: '2',
             },
           },
         );
@@ -227,7 +229,14 @@ test('publishLanHandoff and restoreLanHandoff verify exact bytes over unix socke
     );
     assert.equal(childResult.code, 0, childResult.stderr);
     assert.match(readFileSync(winGhOut, 'utf8'), new RegExp(`hit=true\\ntransport=proxy\\nbytes=${String(stored.length)}`, 'u'));
-    assert.deepEqual(JSON.parse(childResult.stdout.trim()), { hit: true, transport: 'proxy', bytes: stored.length });
+    assert.deepEqual(JSON.parse(childResult.stdout.trim()), {
+      hit: true,
+      transport: 'proxy',
+      bytes: stored.length,
+      sha256: sha,
+      run_id: '12345',
+      run_attempt: '2',
+    });
     assert.equal(readFileSync(path.join(winOutDir, 'release.json'), 'utf8'), '{"tag":"v1"}\n');
 
     // 5. Full directory publish without product-only

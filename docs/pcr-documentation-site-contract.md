@@ -1,7 +1,7 @@
 ---
-lastReviewedAt: 2026-12-30
-lastReviewedNote: "Updated CI qualification sharding (8->4), parallel lint worker pool, four-platform fail-closed CI_LOCAL_PLATFORMS routing, attested exact-SHA release reuse, proactive prefetch packing threshold, and local pre-push hook; core schema, release, and coverage contracts unchanged."
-lastReviewedCommit: 0adeef10ac1638b2caef31a98f70e4dd1931cf9b
+lastReviewedAt: 2026-12-31
+lastReviewedNote: "Synced documentation-site worker/batch/heap ceilings (1..12 workers; self-hosted PCR_DOCS_GENERATE_WORKERS=6, PCR_SOURCE_VERIFY_WORKERS=4, PCR_NEXT_CPUS=4), LAN handoff GET telemetry fields (sha256/run_id/run_attempt), and verified 6 GB RSS guard unchanged."
+lastReviewedCommit: 0b5e8ea0e79d394c3c140abc20f21cbdb76d4677
 title: Generated PCR Documentation Site Contract
 docType: contract
 scope: repo
@@ -210,7 +210,8 @@ its syntax tree. No syntax-tree references or caches are exposed through the
 public inventory API. The complete export verifier independently reads original
 source and compares the rendered blocks, tables, links, rules and ordering.
 The default two-worker PCR generator groups at most 128 records into each
-owned synchronous source-read session; other parallel pool sizes retain 64.
+owned synchronous source-read session; pools of six or more workers group at most 96,
+and other parallel pool sizes retain 64.
 The same complete pre/post source checks, per-worker heaps, canonical result
 order and 6 GB build gate remain mandatory. Batch sizing does not authorize
 cached qualification or partial source/history evidence.
@@ -480,15 +481,17 @@ deadline, cleanup and atomic handoff remain enforced. The export uses two static
 with at most one static page render in flight per worker. Its 4 GB Node heap
 ceiling per process and 6 GB process-tree memory guard remain unchanged; a heap ceiling is not proof of total resident memory.
 
-The hosted web build sets `PCR_DOCS_GENERATE_WORKERS=2` (supported values `1` through `4`) for
-independent PCR entry rendering (maintaining >1 GB RSS headroom under the 6 GB guard) and uses a
-2-worker pool (`search-layout-pool.ts` / `search-layout-worker.ts`, `--max-old-space-size=768`) after
-generation workers exit for parallel per-language FlexSearch/Brotli search-pack planning, applying
-bounded per-worker heap limits (`--max-old-space-size=768` for 4 generation workers, `1024` for 3,
-`1536` for 2) while preserving byte-for-byte identical outputs to serial mode. It also sets `PCR_SOURCE_VERIFY_WORKERS=4`
-(supported values `1` through `4`) for verification of independent source documents and, after source-worker
-shutdown, per-page exported HTML verification (`verify-page-pool.ts` / `verify-page-worker.ts`, bounded at
-`--max-old-space-size=1024` when more than two workers are selected). Each admitted document and exported
+The hosted web build sets `PCR_DOCS_GENERATE_WORKERS=2` (self-hosted sets `6`; supported values `1`
+through `12`) for independent PCR entry rendering (maintaining RSS headroom under the 6 GB guard) and
+uses a 2-worker pool (`search-layout-pool.ts` / `search-layout-worker.ts`, `--max-old-space-size=768`)
+after generation workers exit for parallel per-language FlexSearch/Brotli search-pack planning, applying
+bounded per-worker heap limits (`--max-old-space-size=640` for 6 or more generation workers, `768` for
+4–5, `1024` for 3, `1536` for 2) while preserving byte-for-byte identical outputs to serial mode. It
+also sets `PCR_SOURCE_VERIFY_WORKERS=4` (supported values `1` through `12`; keeping >1 GB RSS
+headroom under the 6 GB guard on 2,877+ PCRs) for verification of independent source documents and,
+after source-worker shutdown, per-page exported HTML verification (`verify-page-pool.ts` /
+`verify-page-worker.ts`, bounded at `--max-old-space-size=512` for 6 or more workers and `1024` for
+3–5 workers), alongside `PCR_NEXT_CPUS=4` on self-hosted (`2` on hosted). Each admitted document and exported
 page still undergoes the complete Markdown inventory, rendered-block, link, source-marker, structured-rule,
 and ordering checks. Worker Node child processes inherit the build environment and the existing 6 GB
 process-tree RSS check includes the parent and all active children. Both verifiers wait for all assigned

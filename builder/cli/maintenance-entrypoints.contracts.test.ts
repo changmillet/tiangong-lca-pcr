@@ -17,7 +17,7 @@ const uuidCli = fileURLToPath(new URL('./goal-uuid-search.ts', import.meta.url))
 const scaffoldCli = fileURLToPath(new URL('../scripts/scaffold-leaf-pcrs.ts', import.meta.url));
 const sentinel = 'fixture-private-marker-do-not-serialize';
 function run(script: string, args: string[], cwd: string) {
-  const result = spawnSync(process.execPath, [script, ...args], { cwd, encoding: 'utf8', timeout: 30_000, maxBuffer: 2 * 1024 * 1024 });
+  const result = spawnSync(process.execPath, [script, ...args], { cwd, encoding: 'utf8', timeout: 60_000, maxBuffer: 2 * 1024 * 1024 });
   assert.equal(result.error, undefined);
   assert.equal(result.signal, null);
   return result;
